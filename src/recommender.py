@@ -4,6 +4,10 @@ import re
 
 # Load data
 ratings, movies = load_data()
+
+# Popularity based on number of ratings
+movie_popularity = ratings.groupby("movieId").size().sort_values(ascending=False)
+
 # Average rating per movie
 avg_ratings = ratings.groupby("movieId")["rating"].mean()
 
@@ -32,6 +36,11 @@ def movie_meets_rating(movie_id, min_rating):
         return False
 
     return avg_ratings[movie_id] >= min_rating
+
+def get_popular_movies(top_n=5):
+    popular_ids = movie_popularity.head(top_n).index
+    return movies[movies["movieId"].isin(popular_ids)]["title"].tolist()
+
 
 
 def recommend_movies(movie_name, selected_genre="Any", min_rating=0, top_n=5):
@@ -63,4 +72,18 @@ def recommend_movies(movie_name, selected_genre="Any", min_rating=0, top_n=5):
         if len(recommendations) == top_n:
             break
 
+    # Cold start fallback
+    if not recommendations:
+        return get_popular_movies(top_n)
+
+    # If recommendations are less than required, fill with popular movies
+    if len(recommendations) < top_n:
+        popular = get_popular_movies(top_n)
+        for movie in popular:
+            if movie not in recommendations:
+                recommendations.append(movie)
+            if len(recommendations) == top_n:
+                break
+
     return recommendations
+
