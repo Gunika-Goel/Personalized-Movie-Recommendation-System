@@ -1,0 +1,10 @@
+<h2>Recommended For You</h2>
+
+<ul>
+{% for movie in movies %}
+    <li>{{ movie }}</li>
+{% endfor %}
+</ul>
+
+<a href="/search">Search new movies</a>
+<a href="/logout">Logout</a>

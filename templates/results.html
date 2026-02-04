@@ -52,19 +52,16 @@
 <body>
 
 <div class="card">
-    <h1>🍿 Recommendations</h1>
+    <h2>Recommendations</h2>
 
-    {% if movies %}
-        <ul>
-            {% for movie in movies %}
-                <li>{{ movie }}</li>
-            {% endfor %}
-        </ul>
-    {% else %}
-        <p>No recommendations found.</p>
-    {% endif %}
+<ul>
+{% for movie in movies %}
+<li>{{ movie }}</li>
+{% endfor %}
+</ul>
 
-    <a href="/">Go Back</a>
+<a href="/dashboard">Back to Dashboard</a>
+
 </div>
 
 </body>
