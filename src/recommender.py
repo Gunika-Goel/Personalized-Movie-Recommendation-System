@@ -4,6 +4,9 @@ import re
 
 # Load data
 ratings, movies = load_data()
+# Average rating per movie
+avg_ratings = ratings.groupby("movieId")["rating"].mean()
+
 
 # Create matrix
 matrix = create_user_item_matrix(ratings)
@@ -21,8 +24,17 @@ def movie_has_genre(movie_id, selected_genre):
     genres = movies[movies["movieId"] == movie_id]["genres"].values[0]
     return selected_genre.lower() in genres.lower()
 
+def movie_meets_rating(movie_id, min_rating):
+    if min_rating == 0:
+        return True
 
-def recommend_movies(movie_name, selected_genre="Any", top_n=5):
+    if movie_id not in avg_ratings:
+        return False
+
+    return avg_ratings[movie_id] >= min_rating
+
+
+def recommend_movies(movie_name, selected_genre="Any", min_rating=0, top_n=5):
     movie_name = movie_name.strip().lower()
 
     user_input = clean_text(movie_name)
@@ -44,7 +56,7 @@ def recommend_movies(movie_name, selected_genre="Any", top_n=5):
 
     recommendations = []
     for mid in similar_scores.index[1:]:
-        if movie_has_genre(mid, selected_genre):
+        if( movie_has_genre(mid, selected_genre) and movie_meets_rating(mid,min_rating)):
             title = movies[movies["movieId"] == mid]["title"].values[0]
             recommendations.append(title)
 

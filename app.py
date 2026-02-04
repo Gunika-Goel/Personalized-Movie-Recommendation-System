@@ -13,10 +13,10 @@ def home():
 def recommend():
     movie_name = request.form["movie"]
     selected_genre = request.form["genre"]
-
+    min_rating=float(request.form["rating"])
     recommended_movies = recommend_movies(
         movie_name,
-        selected_genre
+        selected_genre,min_rating
     )
 
     return render_template("results.html", movies=recommended_movies)
